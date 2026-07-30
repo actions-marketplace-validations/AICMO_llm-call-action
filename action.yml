@@ -60,6 +60,9 @@ inputs:
   max_turns:
     description: 'Max turns for Claude Code OAuth path'
     default: '5'
+  claude_tools:
+    description: 'Restrict available tools for Claude Code OAuth path (e.g., "Read", "Bash,Edit,Read"). Leave empty for all tools.'
+    default: ''
 
 outputs:
   response:
@@ -92,7 +95,7 @@ runs:
     - name: LLM Call (OAuth Personal Token — preferred)
       id: llm_oauth
       if: steps.auth.outputs.method == 'oauth'
-      uses: anthropics/claude-code-action@v1
+      uses: anthropics/claude-code-action@094bd24d575e7b30ac1576024817bf1a97c81262 # v1.0.80
       with:
         claude_code_oauth_token: ${{ inputs.claude_code_oauth_token }}
         prompt: |
@@ -101,6 +104,7 @@ runs:
         claude_args: |
           --model ${{ inputs.model || 'claude-sonnet-4-6' }}
           --max-turns ${{ inputs.max_turns }}
+          ${{ inputs.claude_tools && format('--tools "{0}"', inputs.claude_tools) || '' }}
 
     - name: LLM Call (API fallback)
       if: steps.auth.outputs.method == 'api'
